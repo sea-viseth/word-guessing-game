@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🎯 Word Guess Game!</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: 'Nunito', sans-serif;
+        min-height: 100vh;
+        background: linear-gradient(
+          135deg,
+          #667eea 0%,
+          #764ba2 50%,
+          #f093fb 100%
+        );
+        padding: 20px;
+        overflow-x: hidden;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      header {
+        text-align: center;
+        margin-bottom: 30px;
+      }
+
+      h1 {
+        font-size: 3rem;
+        color: white;
+        text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.2);
+        margin-bottom: 10px;
+        animation: bounce 2s ease-in-out infinite;
+      }
+
+      @keyframes bounce {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-10px);
+        }
+      }
+
+      .subtitle {
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 1.2rem;
+        font-weight: 600;
+      }
+
+      .score-board {
+        display: flex;
+        justify-content: center;
+        gap: 30px;
+        margin-bottom: 30px;
+      }
+
+      .score-item {
+        background: white;
+        padding: 15px 30px;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        text-align: center;
+      }
+
+      .score-label {
+        font-size: 0.9rem;
+        color: #764ba2;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+
+      .score-value {
+        font-size: 2rem;
+        font-weight: 800;
+        color: #667eea;
+      }
+
+      .game-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 25px;
+        margin-bottom: 30px;
+      }
+
+      @media (max-width: 768px) {
+        .game-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .word-card {
+        background: white;
+        border-radius: 25px;
+        padding: 25px;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+      }
+
+      .word-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+      }
+
+      .word-card.correct {
+        background: linear-gradient(135deg, #a8e063 0%, #56ab2f 100%);
+      }
+
+      .word-card.correct .scrambled-letters,
+      .word-card.correct .word-hint {
+        color: white;
+      }
+
+      .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+      }
+
+      .card-number {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 800;
+        font-size: 1.2rem;
+      }
+
+      .difficulty-badge {
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+
+      .difficulty-easy {
+        background: #d4f4dd;
+        color: #2d8a4e;
+      }
+
+      .difficulty-medium {
+        background: #fff3cd;
+        color: #b8860b;
+      }
+
+      .difficulty-hard {
+        background: #f8d7da;
+        color: #c82333;
+      }
+
+      .scrambled-letters {
+        font-size: 2rem;
+        font-weight: 800;
+        text-align: center;
+        letter-spacing: 8px;
+        color: #764ba2;
+        padding: 20px;
+        background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+        border-radius: 15px;
+        margin-bottom: 20px;
+        text-transform: uppercase;
+      }
+
+      .word-hint {
+        text-align: center;
+        color: #666;
+        font-size: 0.9rem;
+        margin-bottom: 20px;
+        min-height: 40px;
+      }
+
+      .input-group {
+        display: flex;
+        gap: 10px;
+      }
+
+      .guess-input {
+        flex: 1;
+        padding: 15px 20px;
+        border: 3px solid #e0e0e0;
+        border-radius: 15px;
+        font-size: 1.1rem;
+        font-family: 'Nunito', sans-serif;
+        font-weight: 600;
+        text-transform: lowercase;
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
+      }
+
+      .guess-input:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+      }
+
+      .guess-input:disabled {
+        background: #f0f0f0;
+        cursor: not-allowed;
+      }
+
+      .guess-btn {
+        padding: 15px 25px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 15px;
+        font-size: 1.1rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .guess-btn:hover:not(:disabled) {
+        transform: scale(1.05);
+        box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+      }
+
+      .guess-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .hint-btn {
+        padding: 10px 20px;
+        background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+        color: #e17055;
+        border: none;
+        border-radius: 12px;
+        font-size: 0.9rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        margin-top: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+      }
+
+      .hint-btn:hover:not(:disabled) {
+        transform: scale(1.05);
+        box-shadow: 0 3px 15px rgba(252, 182, 159, 0.5);
+      }
+
+      .hint-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .hint-display {
+        margin-top: 10px;
+        padding: 12px 20px;
+        background: linear-gradient(135deg, #a8e6cf 0%, #88d8b0 100%);
+        border-radius: 12px;
+        text-align: center;
+        font-weight: 700;
+        color: #2d8a4e;
+        font-size: 1.1rem;
+        display: none;
+      }
+
+      .hint-display.show {
+        display: block;
+        animation: fadeIn 0.3s ease;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(-10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .hint-cost {
+        font-size: 0.75rem;
+        opacity: 0.8;
+      }
+
+      .feedback {
+        margin-top: 15px;
+        padding: 10px;
+        border-radius: 10px;
+        text-align: center;
+        font-weight: 600;
+        display: none;
+      }
+
+      .feedback.wrong {
+        display: block;
+        background: #ffe0e0;
+        color: #c82333;
+        animation: shake 0.5s ease;
+      }
+
+      .feedback.correct {
+        display: block;
+        background: #d4f4dd;
+        color: #2d8a4e;
+      }
+
+      @keyframes shake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        25% {
+          transform: translateX(-10px);
+        }
+        75% {
+          transform: translateX(10px);
+        }
+      }
+
+      .controls {
+        text-align: center;
+      }
+
+      .new-game-btn {
+        padding: 18px 50px;
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+        border: none;
+        border-radius: 30px;
+        font-size: 1.3rem;
+        font-weight: 800;
+        cursor: pointer;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        box-shadow: 0 10px 30px rgba(240, 147, 251, 0.4);
+      }
+
+      .new-game-btn:hover {
+        transform: scale(1.1);
+        box-shadow: 0 15px 40px rgba(240, 147, 251, 0.5);
+      }
+
+      .loading {
+        text-align: center;
+        color: white;
+        font-size: 1.5rem;
+        padding: 50px;
+      }
+
+      .loading-spinner {
+        width: 60px;
+        height: 60px;
+        border: 5px solid rgba(255, 255, 255, 0.3);
+        border-top-color: white;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 20px;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .confetti {
+        position: fixed;
+        pointer-events: none;
+        z-index: 1000;
+      }
+
+      .emoji-decoration {
+        position: fixed;
+        font-size: 3rem;
+        opacity: 0.3;
+        pointer-events: none;
+        animation: float 6s ease-in-out infinite;
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0) rotate(0deg);
+        }
+        50% {
+          transform: translateY(-20px) rotate(10deg);
+        }
+      }
+
+      .success-message {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: white;
+        padding: 40px 60px;
+        border-radius: 30px;
+        text-align: center;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        z-index: 100;
+        display: none;
+      }
+
+      .success-message h2 {
+        font-size: 2.5rem;
+        color: #764ba2;
+        margin-bottom: 15px;
+      }
+
+      .success-message p {
+        color: #666;
+        font-size: 1.2rem;
+        margin-bottom: 25px;
+      }
+
+      .overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 99;
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="emoji-decoration" style="top: 10%; left: 5%">🌟</div>
+    <div
+      class="emoji-decoration"
+      style="top: 20%; right: 8%; animation-delay: -2s"
+    >
+      🎈
+    </div>
+    <div
+      class="emoji-decoration"
+      style="bottom: 15%; left: 10%; animation-delay: -4s"
+    >
+      🎯
+    </div>
+    <div
+      class="emoji-decoration"
+      style="bottom: 25%; right: 5%; animation-delay: -1s"
+    >
+      ✨
+    </div>
+
+    <div class="container">
+      <header>
+        <h1>🎮 Socheat's Personal Word Guess Game! 🎮</h1>
+        <p class="subtitle">Unscramble the letters to find the hidden words!</p>
+      </header>
+
+      <div class="score-board">
+        <div class="score-item">
+          <div class="score-label">Score</div>
+          <div class="score-value" id="score">0</div>
+        </div>
+        <div class="score-item">
+          <div class="score-label">Streak</div>
+          <div class="score-value" id="streak">0</div>
+        </div>
+        <div class="score-item">
+          <div class="score-label">Best</div>
+          <div class="score-value" id="best">0</div>
+        </div>
+      </div>
+
+      <div id="loading" class="loading">
+        <div class="loading-spinner"></div>
+        <p>Finding fun words for you...</p>
+      </div>
+
+      <div id="game-grid" class="game-grid" style="display: none"></div>
+
+      <div class="controls">
+        <button class="new-game-btn" onclick="startNewGame()">
+          🎲 New Game
+        </button>
+      </div>
+    </div>
+
+    <div class="overlay" id="overlay"></div>
+    <div class="success-message" id="success-message">
+      <h2>🎉 Amazing! 🎉</h2>
+      <p>You guessed all the words!</p>
+      <button class="new-game-btn" onclick="startNewGame()">Play Again!</button>
+    </div>
+
+    <script>
+      let score = 0;
+      let streak = 0;
+      let best = parseInt(localStorage.getItem('wordGuessBest')) || 0;
+      let currentWords = [];
+      let solvedCount = 0;
+      let hintsUsed = [0, 0, 0]; // Track hints used per card (0, 1, 2, or 3 hints)
+
+      document.getElementById('best').textContent = best;
+
+      // Easy and medium word list - common everyday words
+      const easyWords = [
+        // Animals
+        { word: 'cat', definition: 'A small furry pet that meows' },
+        { word: 'dog', definition: 'A loyal pet that barks' },
+        { word: 'bird', definition: 'A flying animal with feathers' },
+        { word: 'fish', definition: 'An animal that swims in water' },
+        { word: 'bear', definition: 'A big furry animal in the forest' },
+        {
+          word: 'frog',
+          definition: 'A green animal that hops and says ribbit',
+        },
+        { word: 'duck', definition: 'A bird that swims and says quack' },
+        { word: 'lion', definition: 'The king of the jungle' },
+        { word: 'panda', definition: 'A black and white bear from China' },
+        { word: 'bunny', definition: 'A cute animal with long ears' },
+
+        // Food
+        { word: 'cake', definition: 'A sweet dessert for birthdays' },
+        { word: 'apple', definition: 'A red or green crunchy fruit' },
+        { word: 'bread', definition: 'Baked food made from flour' },
+        { word: 'candy', definition: 'A sweet sugary treat' },
+        { word: 'pizza', definition: 'Italian food with cheese on top' },
+        { word: 'milk', definition: 'A white drink from cows' },
+        { word: 'rice', definition: 'Small white grains we eat' },
+        { word: 'soup', definition: 'A hot liquid food in a bowl' },
+        {
+          word: 'egg',
+          definition: 'Comes from a chicken, great for breakfast',
+        },
+        { word: 'corn', definition: 'Yellow vegetable on a cob' },
+
+        // Nature
+        { word: 'tree', definition: 'A tall plant with leaves and branches' },
+        { word: 'rain', definition: 'Water falling from clouds' },
+        { word: 'snow', definition: 'White frozen water from the sky' },
+        { word: 'star', definition: 'A bright light in the night sky' },
+        { word: 'moon', definition: 'The bright circle in the night sky' },
+        { word: 'sun', definition: 'The bright yellow ball in the sky' },
+        { word: 'cloud', definition: 'White fluffy thing in the sky' },
+        { word: 'leaf', definition: 'Green part of a plant or tree' },
+        { word: 'ocean', definition: 'A very large body of salt water' },
+        { word: 'beach', definition: 'Sandy place next to the ocean' },
+
+        // Objects
+        { word: 'book', definition: 'Something you read with pages' },
+        { word: 'ball', definition: 'A round toy you can throw or kick' },
+        { word: 'chair', definition: 'Furniture you sit on' },
+        { word: 'table', definition: 'Furniture you eat or work on' },
+        { word: 'door', definition: 'You open this to enter a room' },
+        { word: 'clock', definition: 'Shows you what time it is' },
+        { word: 'phone', definition: 'A device to call and text people' },
+        { word: 'bike', definition: 'Two wheels you pedal to ride' },
+        { word: 'shoe', definition: 'You wear these on your feet' },
+        { word: 'hat', definition: 'You wear this on your head' },
+
+        // Actions & Feelings
+        { word: 'happy', definition: 'Feeling joy and pleasure' },
+        { word: 'smile', definition: 'A happy expression on your face' },
+        { word: 'dance', definition: 'Moving your body to music' },
+        { word: 'jump', definition: 'Leaping up into the air' },
+        { word: 'sleep', definition: 'Resting with your eyes closed' },
+        { word: 'play', definition: 'Having fun with games or toys' },
+        { word: 'laugh', definition: 'Sound you make when something is funny' },
+        { word: 'sing', definition: 'Making music with your voice' },
+        { word: 'swim', definition: 'Moving through water' },
+        { word: 'run', definition: 'Moving fast on your feet' },
+
+        // Colors & Simple words
+        { word: 'blue', definition: 'The color of the sky' },
+        { word: 'green', definition: 'The color of grass and leaves' },
+        { word: 'pink', definition: 'A light red color' },
+        { word: 'gold', definition: 'A shiny yellow metal color' },
+        { word: 'home', definition: 'The place where you live' },
+        { word: 'love', definition: 'A strong feeling of caring' },
+        { word: 'gift', definition: 'Something you give to someone' },
+        { word: 'king', definition: 'A male ruler of a kingdom' },
+        { word: 'queen', definition: 'A female ruler of a kingdom' },
+        { word: 'magic', definition: 'Something wonderful and amazing' },
+
+        // More easy words
+        { word: 'baby', definition: 'A very young child' },
+        { word: 'boat', definition: 'Floats on water and carries people' },
+        { word: 'kite', definition: 'A toy that flies in the wind' },
+        { word: 'park', definition: 'An outdoor place with grass and trees' },
+        { word: 'party', definition: 'A fun celebration with friends' },
+        { word: 'water', definition: 'Clear liquid you drink' },
+        { word: 'fire', definition: 'Hot flames that give heat and light' },
+        { word: 'song', definition: 'Music with words you can sing' },
+        { word: 'game', definition: 'Something fun you play' },
+        { word: 'movie', definition: 'A story you watch on a screen' },
+      ];
+
+      function scrambleWord(word) {
+        const arr = word.split('');
+        let scrambled = arr.slice();
+
+        // Keep scrambling until it's different from original
+        let attempts = 0;
+        do {
+          for (let i = scrambled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [scrambled[i], scrambled[j]] = [scrambled[j], scrambled[i]];
+          }
+          attempts++;
+        } while (scrambled.join('') === word && attempts < 10);
+
+        return scrambled.join('');
+      }
+
+      function getDifficulty(word) {
+        if (word.length <= 4) return 'easy';
+        if (word.length <= 6) return 'medium';
+        return 'hard';
+      }
+
+      async function fetchRandomWord() {
+        // 50% chance to try API, 50% use curated list
+        if (Math.random() < 0.5) {
+          const randomWord =
+            easyWords[Math.floor(Math.random() * easyWords.length)];
+          return randomWord;
+        }
+
+        try {
+          // Use Datamuse API - it returns common words with frequency scores
+          // sp=???? means 4-letter words, sp=??? means 3-letter words, sp=????? means 5-letter words
+          const patterns = ['???', '????', '?????']; // 3, 4, or 5 letter words
+          const pattern = patterns[Math.floor(Math.random() * patterns.length)];
+
+          // md=f adds frequency data, max=50 limits results
+          const response = await fetch(
+            `https://api.datamuse.com/words?sp=${pattern}&md=f&max=50`
+          );
+          if (!response.ok) throw new Error('API failed');
+
+          const words = await response.json();
+
+          // Filter for common words (frequency > 10 means common)
+          // and only simple lowercase letters
+          const commonWords = words.filter((w) => {
+            const freq = w.tags?.find((t) => t.startsWith('f:'));
+            const freqValue = freq ? parseFloat(freq.slice(2)) : 0;
+            return (
+              freqValue > 10 &&
+              /^[a-z]+$/.test(w.word) &&
+              w.word.length >= 3 &&
+              w.word.length <= 5
+            );
+          });
+
+          if (commonWords.length === 0) throw new Error('No common words');
+
+          // Pick a random common word
+          const selectedWord =
+            commonWords[Math.floor(Math.random() * commonWords.length)];
+          const word = selectedWord.word;
+
+          // Get definition from Dictionary API
+          try {
+            const defResponse = await fetch(
+              `https://api.dictionaryapi.dev/api/v2/entries/en/${word}`
+            );
+            if (defResponse.ok) {
+              const defData = await defResponse.json();
+              const definition =
+                defData[0]?.meanings[0]?.definitions[0]?.definition ||
+                `A common ${word.length}-letter word`;
+              return { word, definition };
+            }
+          } catch (e) {
+            // Definition failed, still return word with generic hint
+          }
+
+          return { word, definition: `A common ${word.length}-letter word` };
+        } catch (error) {
+          // Fallback to curated easy words
+          const randomWord =
+            easyWords[Math.floor(Math.random() * easyWords.length)];
+          return randomWord;
+        }
+      }
+
+      async function fetchWords() {
+        const words = [];
+        const usedWords = new Set();
+
+        for (let i = 0; i < 3; i++) {
+          let wordData;
+          let attempts = 0;
+
+          do {
+            wordData = await fetchRandomWord();
+            attempts++;
+          } while (usedWords.has(wordData.word) && attempts < 5);
+
+          usedWords.add(wordData.word);
+          words.push(wordData);
+        }
+
+        return words;
+      }
+
+      function createWordCard(wordData, index) {
+        const difficulty = getDifficulty(wordData.word);
+        const scrambled = scrambleWord(wordData.word);
+
+        return `
+                <div class="word-card" id="card-${index}">
+                    <div class="card-header">
+                        <div class="card-number">${index + 1}</div>
+                        <span class="difficulty-badge difficulty-${difficulty}">${difficulty}</span>
+                    </div>
+                    <div class="scrambled-letters">${scrambled}</div>
+                    <div class="word-hint">${wordData.definition}</div>
+                    <div class="input-group">
+                        <input type="text" class="guess-input" id="input-${index}"
+                               placeholder="Your guess..." maxlength="${
+                                 wordData.word.length + 2
+                               }"
+                               onkeypress="handleKeyPress(event, ${index})">
+                        <button class="guess-btn" onclick="checkGuess(${index})">Go!</button>
+                    </div>
+                    <button class="hint-btn" id="hint-btn-${index}" onclick="showHint(${index})">
+                        💡 Hint <span class="hint-cost">(-5 pts)</span>
+                    </button>
+                    <div class="hint-display" id="hint-display-${index}"></div>
+                    <div class="feedback" id="feedback-${index}"></div>
+                </div>
+            `;
+      }
+
+      function handleKeyPress(event, index) {
+        if (event.key === 'Enter') {
+          checkGuess(index);
+        }
+      }
+
+      function showHint(index) {
+        const word = currentWords[index].word;
+        const hintDisplay = document.getElementById(`hint-display-${index}`);
+        const hintBtn = document.getElementById(`hint-btn-${index}`);
+
+        // Check how many hints already used
+        const currentHints = hintsUsed[index];
+
+        if (currentHints >= word.length) {
+          // All letters revealed
+          hintBtn.disabled = true;
+          return;
+        }
+
+        // Deduct points for using hint
+        score = Math.max(0, score - 5);
+        updateScoreBoard();
+
+        // Reveal one more letter
+        hintsUsed[index]++;
+        const revealCount = hintsUsed[index];
+
+        // Create hint text showing revealed letters
+        let hintText = '';
+        for (let i = 0; i < word.length; i++) {
+          if (i < revealCount) {
+            hintText += word[i].toUpperCase();
+          } else {
+            hintText += ' _';
+          }
+          if (i < word.length - 1) hintText += ' ';
+        }
+
+        hintDisplay.textContent = `💡 Starts with: ${hintText}`;
+        hintDisplay.classList.add('show');
+
+        // Update button text
+        if (revealCount >= word.length - 1) {
+          hintBtn.innerHTML = '💡 No more hints';
+          hintBtn.disabled = true;
+        } else {
+          hintBtn.innerHTML = `💡 More Hint <span class="hint-cost">(-5 pts)</span>`;
+        }
+
+        // Focus the input
+        document.getElementById(`input-${index}`).focus();
+      }
+
+      function checkGuess(index) {
+        const input = document.getElementById(`input-${index}`);
+        const feedback = document.getElementById(`feedback-${index}`);
+        const card = document.getElementById(`card-${index}`);
+        const guess = input.value.toLowerCase().trim();
+        const correctWord = currentWords[index].word;
+
+        if (!guess) return;
+
+        if (guess === correctWord) {
+          // Correct!
+          feedback.textContent = '🎉 Correct! Great job!';
+          feedback.className = 'feedback correct';
+          card.classList.add('correct');
+          input.disabled = true;
+          input.value = correctWord;
+          card.querySelector('.guess-btn').disabled = true;
+          card.querySelector('.hint-btn').disabled = true;
+
+          // Update score
+          const difficulty = getDifficulty(correctWord);
+          const points =
+            difficulty === 'easy' ? 10 : difficulty === 'medium' ? 20 : 30;
+          score += points;
+          streak++;
+
+          if (score > best) {
+            best = score;
+            localStorage.setItem('wordGuessBest', best);
+          }
+
+          updateScoreBoard();
+          createConfetti();
+
+          solvedCount++;
+          if (solvedCount === 3) {
+            setTimeout(showSuccessMessage, 1000);
+          }
+        } else {
+          // Wrong
+          feedback.textContent = '❌ Try again!';
+          feedback.className = 'feedback wrong';
+          streak = 0;
+          updateScoreBoard();
+
+          setTimeout(() => {
+            feedback.className = 'feedback';
+          }, 1500);
+        }
+      }
+
+      function updateScoreBoard() {
+        document.getElementById('score').textContent = score;
+        document.getElementById('streak').textContent = streak;
+        document.getElementById('best').textContent = best;
+      }
+
+      function createConfetti() {
+        const colors = [
+          '#f093fb',
+          '#f5576c',
+          '#667eea',
+          '#764ba2',
+          '#ffecd2',
+          '#fcb69f',
+        ];
+        const emojis = ['🎉', '⭐', '✨', '🌟', '💫', '🎊'];
+
+        for (let i = 0; i < 20; i++) {
+          setTimeout(() => {
+            const confetti = document.createElement('div');
+            confetti.className = 'confetti';
+            confetti.textContent =
+              emojis[Math.floor(Math.random() * emojis.length)];
+            confetti.style.cssText = `
+                        left: ${Math.random() * 100}vw;
+                        top: -20px;
+                        font-size: ${Math.random() * 20 + 20}px;
+                        animation: fall ${
+                          Math.random() * 2 + 2
+                        }s linear forwards;
+                    `;
+
+            document.body.appendChild(confetti);
+
+            setTimeout(() => confetti.remove(), 4000);
+          }, i * 50);
+        }
+      }
+
+      function showSuccessMessage() {
+        document.getElementById('overlay').style.display = 'block';
+        document.getElementById('success-message').style.display = 'block';
+      }
+
+      async function startNewGame() {
+        document.getElementById('overlay').style.display = 'none';
+        document.getElementById('success-message').style.display = 'none';
+        document.getElementById('loading').style.display = 'block';
+        document.getElementById('game-grid').style.display = 'none';
+
+        solvedCount = 0;
+        hintsUsed = [0, 0, 0]; // Reset hints
+        currentWords = await fetchWords();
+
+        const gameGrid = document.getElementById('game-grid');
+        gameGrid.innerHTML = currentWords
+          .map((word, i) => createWordCard(word, i))
+          .join('');
+
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('game-grid').style.display = 'grid';
+
+        // Focus first input
+        document.getElementById('input-0').focus();
+      }
+
+      // Add falling animation
+      const style = document.createElement('style');
+      style.textContent = `
+            @keyframes fall {
+                to {
+                    transform: translateY(100vh) rotate(720deg);
+                    opacity: 0;
+                }
+            }
+        `;
+      document.head.appendChild(style);
+
+      // Start game on load
+      startNewGame();
+    </script>
+  </body>
+</html>
