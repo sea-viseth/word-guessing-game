@@ -15,66 +15,71 @@
         box-sizing: border-box;
       }
 
-      body {
+      html, body {
         font-family: 'Nunito', sans-serif;
-        min-height: 100vh;
+        height: 100vh;
+        height: 100dvh;
         background: linear-gradient(
           135deg,
           #667eea 0%,
           #764ba2 50%,
           #f093fb 100%
         );
-        padding: 20px;
-        overflow-x: hidden;
+        overflow: hidden;
       }
 
       .container {
         max-width: 500px;
+        height: 100%;
         margin: 0 auto;
+        padding: 10px 15px;
+        display: flex;
+        flex-direction: column;
       }
 
       header {
         text-align: center;
-        margin-bottom: 20px;
+        flex-shrink: 0;
       }
 
       h1 {
-        font-size: 2rem;
+        font-size: 1.6rem;
         color: white;
-        text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.2);
-        margin-bottom: 5px;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        margin-bottom: 3px;
       }
 
       .subtitle {
         color: rgba(255, 255, 255, 0.9);
-        font-size: 1rem;
+        font-size: 0.85rem;
         font-weight: 600;
       }
 
       .score-board {
         display: flex;
         justify-content: center;
-        gap: 20px;
-        margin-bottom: 20px;
+        gap: 15px;
+        flex-shrink: 0;
+        margin: 10px 0;
       }
 
       .score-item {
         background: white;
-        padding: 10px 25px;
-        border-radius: 15px;
-        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        padding: 8px 20px;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
         text-align: center;
       }
 
       .score-label {
-        font-size: 0.8rem;
+        font-size: 0.7rem;
         color: #764ba2;
         font-weight: 700;
         text-transform: uppercase;
       }
 
       .score-value {
-        font-size: 1.5rem;
+        font-size: 1.3rem;
         font-weight: 800;
         color: #667eea;
       }
@@ -82,42 +87,47 @@
       /* Main game card */
       .game-card {
         background: white;
-        border-radius: 30px;
-        padding: 25px;
-        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
-        margin-bottom: 20px;
+        border-radius: 25px;
+        padding: 18px 20px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        overflow: hidden;
       }
 
       /* Words to find section */
       .words-to-find {
-        margin-bottom: 25px;
+        margin-bottom: 15px;
+        flex-shrink: 0;
       }
 
       .words-title {
         text-align: center;
-        font-size: 0.9rem;
+        font-size: 0.8rem;
         color: #888;
         font-weight: 700;
-        margin-bottom: 15px;
+        margin-bottom: 10px;
         text-transform: uppercase;
       }
 
       .word-slots-container {
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: 8px;
         align-items: center;
       }
 
       .word-row {
         display: flex;
-        gap: 8px;
+        gap: 6px;
         align-items: center;
       }
 
       .word-number {
-        width: 24px;
-        height: 24px;
+        width: 26px;
+        height: 26px;
         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
         border-radius: 50%;
         display: flex;
@@ -131,18 +141,18 @@
 
       .word-slots {
         display: flex;
-        gap: 6px;
+        gap: 5px;
       }
 
       .letter-slot {
         width: 36px;
         height: 40px;
-        border: 3px solid #e0e0e0;
+        border: 2px solid #e0e0e0;
         border-radius: 8px;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 1.2rem;
+        font-size: 1.1rem;
         font-weight: 800;
         color: #667eea;
         text-transform: uppercase;
@@ -187,22 +197,24 @@
       /* Current word display */
       .current-word-display {
         text-align: center;
-        font-size: 1.8rem;
+        font-size: 1.5rem;
         font-weight: 800;
         color: #667eea;
-        min-height: 50px;
+        height: 36px;
         margin-bottom: 10px;
         text-transform: uppercase;
-        letter-spacing: 6px;
+        letter-spacing: 5px;
+        flex-shrink: 0;
       }
 
       /* Letter circle container */
       .letter-circle-container {
         position: relative;
-        width: 240px;
-        height: 240px;
-        margin: 0 auto 20px;
+        width: 220px;
+        height: 220px;
+        margin: 0 auto 15px;
         touch-action: none;
+        flex-shrink: 0;
       }
 
       .letter-circle {
@@ -217,8 +229,8 @@
         top: 50%;
         left: 50%;
         transform: translate(-50%, -50%);
-        width: 200px;
-        height: 200px;
+        width: 185px;
+        height: 185px;
         border-radius: 50%;
         background: linear-gradient(135deg, #f5f7fa 0%, #e8ecff 100%);
         border: 3px solid #e0e0e0;
@@ -237,7 +249,7 @@
 
       .connection-line {
         stroke: #667eea;
-        stroke-width: 6;
+        stroke-width: 5;
         stroke-linecap: round;
         fill: none;
         opacity: 0.6;
@@ -245,7 +257,7 @@
 
       .current-line {
         stroke: #667eea;
-        stroke-width: 6;
+        stroke-width: 5;
         stroke-linecap: round;
         fill: none;
         opacity: 0.4;
@@ -254,18 +266,18 @@
       /* Letter tiles */
       .letter-tile {
         position: absolute;
-        width: 54px;
-        height: 54px;
+        width: 52px;
+        height: 52px;
         background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
         border: 3px solid transparent;
         border-radius: 50%;
-        font-size: 1.4rem;
+        font-size: 1.3rem;
         font-weight: 800;
         color: #764ba2;
         text-transform: uppercase;
         cursor: pointer;
         transition: all 0.15s ease;
-        box-shadow: 0 4px 15px rgba(252, 182, 159, 0.5);
+        box-shadow: 0 4px 12px rgba(252, 182, 159, 0.5);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -278,9 +290,9 @@
       .letter-tile.selected {
         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
         color: white;
-        transform: scale(1.15);
+        transform: scale(1.1);
         border-color: white;
-        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+        box-shadow: 0 6px 18px rgba(102, 126, 234, 0.6);
       }
 
       /* Action buttons */
@@ -288,17 +300,18 @@
         display: flex;
         justify-content: center;
         gap: 15px;
-        margin-bottom: 15px;
+        margin-bottom: 12px;
+        flex-shrink: 0;
       }
 
       .action-btn {
-        padding: 12px 25px;
+        padding: 12px 28px;
         border: none;
-        border-radius: 15px;
+        border-radius: 12px;
         font-size: 1rem;
         font-weight: 700;
         cursor: pointer;
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        transition: transform 0.2s ease;
       }
 
       .shuffle-btn {
@@ -326,7 +339,9 @@
         padding: 10px;
         border-radius: 10px;
         font-weight: 600;
-        min-height: 40px;
+        font-size: 0.95rem;
+        height: 36px;
+        flex-shrink: 0;
       }
 
       .feedback.wrong {
@@ -372,41 +387,48 @@
       /* Controls */
       .controls {
         text-align: center;
+        flex-shrink: 0;
+        margin: 8px 0;
       }
 
       .new-game-btn {
-        padding: 15px 40px;
+        padding: 10px 25px;
         background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
         color: white;
         border: none;
-        border-radius: 25px;
-        font-size: 1.2rem;
+        border-radius: 18px;
+        font-size: 0.95rem;
         font-weight: 800;
         cursor: pointer;
-        transition: transform 0.3s ease, box-shadow 0.3s ease;
-        box-shadow: 0 10px 30px rgba(240, 147, 251, 0.4);
+        transition: transform 0.2s ease;
+        box-shadow: 0 5px 15px rgba(240, 147, 251, 0.4);
       }
 
       .new-game-btn:hover {
-        transform: scale(1.1);
+        transform: scale(1.05);
       }
 
       /* Loading */
       .loading {
         text-align: center;
         color: white;
-        font-size: 1.3rem;
-        padding: 40px;
+        font-size: 1rem;
+        padding: 20px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
       }
 
       .loading-spinner {
-        width: 50px;
-        height: 50px;
-        border: 4px solid rgba(255, 255, 255, 0.3);
+        width: 40px;
+        height: 40px;
+        border: 3px solid rgba(255, 255, 255, 0.3);
         border-top-color: white;
         border-radius: 50%;
         animation: spin 1s linear infinite;
-        margin: 0 auto 15px;
+        margin: 0 auto 10px;
       }
 
       @keyframes spin {
@@ -466,23 +488,9 @@
         }
       }
 
-      /* Decorations */
+      /* Decorations - hidden for compact layout */
       .emoji-decoration {
-        position: fixed;
-        font-size: 2.5rem;
-        opacity: 0.3;
-        pointer-events: none;
-        animation: float 6s ease-in-out infinite;
-      }
-
-      @keyframes float {
-        0%,
-        100% {
-          transform: translateY(0) rotate(0deg);
-        }
-        50% {
-          transform: translateY(-20px) rotate(10deg);
-        }
+        display: none;
       }
     </style>
   </head>
@@ -518,8 +526,6 @@
         </button>
       </div>
 
-      <br />
-      <br />
       <div class="score-board">
         <div class="score-item">
           <div class="score-label">Score</div>
@@ -700,11 +706,11 @@
         circle.innerHTML = '';
         tilePositions = [];
 
-        const containerSize = 240;
-        const radius = 85;
+        const containerSize = 220;
+        const radius = 72;
         const centerX = containerSize / 2;
         const centerY = containerSize / 2;
-        const tileSize = 54;
+        const tileSize = 52;
         const numLetters = allLetters.length;
 
         allLetters.forEach((letter, i) => {
@@ -765,11 +771,11 @@
 
         circle.innerHTML = '';
 
-        const containerSize = 240;
-        const radius = 85;
+        const containerSize = 220;
+        const radius = 72;
         const centerX = containerSize / 2;
         const centerY = containerSize / 2;
-        const tileSize = 54;
+        const tileSize = 52;
         const numLetters = allLetters.length;
 
         allLetters.forEach((letter, i) => {
