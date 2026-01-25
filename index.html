@@ -220,53 +220,95 @@
         }
       }
 
-      /* Letter tiles - tappable scrambled letters */
-      .letter-tiles {
-        display: flex;
-        justify-content: center;
-        gap: 10px;
-        margin-bottom: 15px;
-        flex-wrap: wrap;
+      /* Letter circle container - Word Connect style */
+      .letter-circle-container {
+        position: relative;
+        width: 180px;
+        height: 180px;
+        margin: 0 auto 15px;
+        touch-action: none;
       }
 
+      .letter-circle {
+        position: relative;
+        width: 100%;
+        height: 100%;
+      }
+
+      /* SVG for drawing connection lines */
+      .connection-svg {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 1;
+      }
+
+      .connection-line {
+        stroke: #667eea;
+        stroke-width: 4;
+        stroke-linecap: round;
+        fill: none;
+        opacity: 0.7;
+      }
+
+      .current-line {
+        stroke: #667eea;
+        stroke-width: 4;
+        stroke-linecap: round;
+        fill: none;
+        opacity: 0.5;
+      }
+
+      /* Letter tiles arranged in circle */
       .letter-tile {
-        width: 48px;
-        height: 48px;
+        position: absolute;
+        width: 50px;
+        height: 50px;
         background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
-        border: none;
-        border-radius: 12px;
-        font-size: 1.4rem;
+        border: 3px solid transparent;
+        border-radius: 50%;
+        font-size: 1.3rem;
         font-weight: 800;
         color: #764ba2;
         text-transform: uppercase;
         cursor: pointer;
-        transition: all 0.2s ease;
+        transition: all 0.15s ease;
         box-shadow: 0 4px 15px rgba(252, 182, 159, 0.4);
         display: flex;
         align-items: center;
         justify-content: center;
         user-select: none;
         -webkit-tap-highlight-color: transparent;
+        z-index: 2;
+        touch-action: none;
       }
 
-      .letter-tile:hover:not(.used):not(:disabled) {
-        transform: scale(1.1) translateY(-3px);
-        box-shadow: 0 8px 25px rgba(252, 182, 159, 0.6);
-      }
-
-      .letter-tile:active:not(.used):not(:disabled) {
-        transform: scale(0.95);
-      }
-
-      .letter-tile.used {
-        opacity: 0.3;
-        transform: scale(0.9);
-        cursor: not-allowed;
-        box-shadow: none;
+      .letter-tile.selected {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        transform: scale(1.15);
+        border-color: white;
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
       }
 
       .letter-tile:disabled {
         cursor: not-allowed;
+        opacity: 0.6;
+      }
+
+      /* Current word display while swiping */
+      .current-word-display {
+        text-align: center;
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: #667eea;
+        min-height: 40px;
+        margin-bottom: 10px;
+        text-transform: uppercase;
+        letter-spacing: 4px;
       }
 
       /* Action buttons */
@@ -275,28 +317,6 @@
         justify-content: center;
         gap: 10px;
         margin-bottom: 10px;
-      }
-
-      .clear-btn {
-        padding: 10px 20px;
-        background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
-        color: #c0392b;
-        border: none;
-        border-radius: 12px;
-        font-size: 0.9rem;
-        font-weight: 700;
-        cursor: pointer;
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-      }
-
-      .clear-btn:hover:not(:disabled) {
-        transform: scale(1.05);
-        box-shadow: 0 5px 15px rgba(255, 154, 158, 0.5);
-      }
-
-      .clear-btn:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
       }
 
       .shuffle-btn {
@@ -801,8 +821,12 @@
 
       // Store scrambled letters for each card
       let scrambledLetters = [];
-      // Store selected letters for each card
+      // Store selected letters for each card (array of {letter, tileIndex})
       let selectedLetters = [[], [], []];
+      // Track if currently swiping
+      let isSwiping = [false, false, false];
+      // Store tile positions for each card
+      let tilePositions = [[], [], []];
 
       function createWordCard(wordData, index) {
         const difficulty = getDifficulty(wordData.word);
@@ -818,15 +842,6 @@
           )
           .join('');
 
-        // Create letter tiles
-        const letterTiles = scrambled
-          .split('')
-          .map(
-            (letter, i) =>
-              `<button class="letter-tile" id="tile-${index}-${i}" onclick="selectLetter(${index}, ${i})">${letter}</button>`
-          )
-          .join('');
-
         return `
                 <div class="word-card" id="card-${index}">
                     <div class="card-header">
@@ -837,11 +852,15 @@
                     <div class="answer-area" id="answer-area-${index}">
                         ${answerSlots}
                     </div>
-                    <div class="letter-tiles" id="tiles-${index}">
-                        ${letterTiles}
+                    <div class="current-word-display" id="current-word-${index}"></div>
+                    <div class="letter-circle-container" id="circle-container-${index}">
+                        <svg class="connection-svg" id="svg-${index}">
+                            <polyline class="connection-line" id="line-${index}" points=""></polyline>
+                            <line class="current-line" id="current-line-${index}" x1="0" y1="0" x2="0" y2="0"></line>
+                        </svg>
+                        <div class="letter-circle" id="circle-${index}"></div>
                     </div>
                     <div class="action-buttons">
-                        <button class="clear-btn" id="clear-btn-${index}" onclick="clearSelection(${index})">🔄 Clear</button>
                         <button class="shuffle-btn" id="shuffle-btn-${index}" onclick="shuffleLetters(${index})">🔀 Shuffle</button>
                     </div>
                     <button class="hint-btn" id="hint-btn-${index}" onclick="showHint(${index})">
@@ -853,35 +872,196 @@
             `;
       }
 
-      function selectLetter(cardIndex, tileIndex) {
-        const tile = document.getElementById(`tile-${cardIndex}-${tileIndex}`);
+      // Position letters in a circle after card is created
+      function positionLettersInCircle(cardIndex) {
+        const circle = document.getElementById(`circle-${cardIndex}`);
+        const container = document.getElementById(`circle-container-${cardIndex}`);
+        const letters = scrambledLetters[cardIndex];
+        const numLetters = letters.length;
+        
+        // Clear existing tiles
+        circle.innerHTML = '';
+        tilePositions[cardIndex] = [];
+        
+        const containerSize = 180;
+        const radius = 65;
+        const centerX = containerSize / 2;
+        const centerY = containerSize / 2;
+        const tileSize = 50;
+        
+        letters.forEach((letter, i) => {
+          // Calculate position on circle
+          const angle = (i * 2 * Math.PI / numLetters) - Math.PI / 2;
+          const x = centerX + radius * Math.cos(angle) - tileSize / 2;
+          const y = centerY + radius * Math.sin(angle) - tileSize / 2;
+          
+          // Store center position for line drawing
+          tilePositions[cardIndex][i] = {
+            x: centerX + radius * Math.cos(angle),
+            y: centerY + radius * Math.sin(angle)
+          };
+          
+          const tile = document.createElement('div');
+          tile.className = 'letter-tile';
+          tile.id = `tile-${cardIndex}-${i}`;
+          tile.textContent = letter;
+          tile.style.left = `${x}px`;
+          tile.style.top = `${y}px`;
+          tile.dataset.cardIndex = cardIndex;
+          tile.dataset.tileIndex = i;
+          
+          circle.appendChild(tile);
+        });
+        
+        // Add event listeners for swipe
+        setupSwipeEvents(cardIndex, container);
+      }
+
+      function setupSwipeEvents(cardIndex, container) {
+        // Mouse events
+        container.addEventListener('mousedown', (e) => startSwipe(e, cardIndex));
+        container.addEventListener('mousemove', (e) => continueSwipe(e, cardIndex));
+        container.addEventListener('mouseup', (e) => endSwipe(e, cardIndex));
+        container.addEventListener('mouseleave', (e) => endSwipe(e, cardIndex));
+        
+        // Touch events
+        container.addEventListener('touchstart', (e) => startSwipe(e, cardIndex), { passive: false });
+        container.addEventListener('touchmove', (e) => continueSwipe(e, cardIndex), { passive: false });
+        container.addEventListener('touchend', (e) => endSwipe(e, cardIndex));
+        container.addEventListener('touchcancel', (e) => endSwipe(e, cardIndex));
+      }
+
+      function getEventPosition(e, container) {
+        const rect = container.getBoundingClientRect();
+        if (e.touches && e.touches.length > 0) {
+          return {
+            x: e.touches[0].clientX - rect.left,
+            y: e.touches[0].clientY - rect.top
+          };
+        }
+        return {
+          x: e.clientX - rect.left,
+          y: e.clientY - rect.top
+        };
+      }
+
+      function getTileAtPosition(cardIndex, x, y) {
+        const tileSize = 50;
+        const hitRadius = 30;
+        
+        for (let i = 0; i < tilePositions[cardIndex].length; i++) {
+          const pos = tilePositions[cardIndex][i];
+          const distance = Math.sqrt(Math.pow(x - pos.x, 2) + Math.pow(y - pos.y, 2));
+          if (distance < hitRadius) {
+            return i;
+          }
+        }
+        return -1;
+      }
+
+      function startSwipe(e, cardIndex) {
+        e.preventDefault();
+        
+        // Check if card is already solved
+        if (document.getElementById(`card-${cardIndex}`).classList.contains('correct')) return;
+        
+        const container = document.getElementById(`circle-container-${cardIndex}`);
+        const pos = getEventPosition(e, container);
+        const tileIndex = getTileAtPosition(cardIndex, pos.x, pos.y);
+        
+        if (tileIndex >= 0) {
+          isSwiping[cardIndex] = true;
+          clearSelection(cardIndex);
+          selectTile(cardIndex, tileIndex);
+        }
+      }
+
+      function continueSwipe(e, cardIndex) {
+        if (!isSwiping[cardIndex]) return;
+        e.preventDefault();
+        
+        const container = document.getElementById(`circle-container-${cardIndex}`);
+        const pos = getEventPosition(e, container);
+        const tileIndex = getTileAtPosition(cardIndex, pos.x, pos.y);
+        
+        // Update current line to follow finger/mouse
+        updateCurrentLine(cardIndex, pos.x, pos.y);
+        
+        if (tileIndex >= 0) {
+          // Check if this tile is already selected
+          const alreadySelected = selectedLetters[cardIndex].some(s => s.tileIndex === tileIndex);
+          
+          if (!alreadySelected) {
+            selectTile(cardIndex, tileIndex);
+          }
+        }
+      }
+
+      function endSwipe(e, cardIndex) {
+        if (!isSwiping[cardIndex]) return;
+        isSwiping[cardIndex] = false;
+        
+        // Hide current line
+        const currentLine = document.getElementById(`current-line-${cardIndex}`);
+        currentLine.setAttribute('x1', '0');
+        currentLine.setAttribute('y1', '0');
+        currentLine.setAttribute('x2', '0');
+        currentLine.setAttribute('y2', '0');
+        
+        // Check the guess
         const word = currentWords[cardIndex].word;
-
-        // Check if tile is already used
-        if (tile.classList.contains('used')) return;
-
-        // Check if word is already solved
-        if (
-          document
-            .getElementById(`card-${cardIndex}`)
-            .classList.contains('correct')
-        )
-          return;
-
-        // Mark tile as used
-        tile.classList.add('used');
-
-        // Add letter to selection
-        const letter = scrambledLetters[cardIndex][tileIndex];
-        selectedLetters[cardIndex].push({ letter, tileIndex });
-
-        // Update answer display
-        updateAnswerDisplay(cardIndex);
-
-        // Check if all letters are selected
         if (selectedLetters[cardIndex].length === word.length) {
           checkGuess(cardIndex);
+        } else if (selectedLetters[cardIndex].length > 0) {
+          // Not enough letters - show feedback and clear
+          const feedback = document.getElementById(`feedback-${cardIndex}`);
+          feedback.textContent = '👆 Connect all letters!';
+          feedback.className = 'feedback wrong';
+          
+          setTimeout(() => {
+            clearSelection(cardIndex);
+          }, 600);
         }
+      }
+
+      function selectTile(cardIndex, tileIndex) {
+        const tile = document.getElementById(`tile-${cardIndex}-${tileIndex}`);
+        const letter = scrambledLetters[cardIndex][tileIndex];
+        
+        tile.classList.add('selected');
+        selectedLetters[cardIndex].push({ letter, tileIndex });
+        
+        updateConnectionLine(cardIndex);
+        updateCurrentWordDisplay(cardIndex);
+        updateAnswerDisplay(cardIndex);
+      }
+
+      function updateConnectionLine(cardIndex) {
+        const line = document.getElementById(`line-${cardIndex}`);
+        const points = selectedLetters[cardIndex].map(s => {
+          const pos = tilePositions[cardIndex][s.tileIndex];
+          return `${pos.x},${pos.y}`;
+        }).join(' ');
+        line.setAttribute('points', points);
+      }
+
+      function updateCurrentLine(cardIndex, mouseX, mouseY) {
+        if (selectedLetters[cardIndex].length === 0) return;
+        
+        const lastSelected = selectedLetters[cardIndex][selectedLetters[cardIndex].length - 1];
+        const lastPos = tilePositions[cardIndex][lastSelected.tileIndex];
+        
+        const currentLine = document.getElementById(`current-line-${cardIndex}`);
+        currentLine.setAttribute('x1', lastPos.x);
+        currentLine.setAttribute('y1', lastPos.y);
+        currentLine.setAttribute('x2', mouseX);
+        currentLine.setAttribute('y2', mouseY);
+      }
+
+      function updateCurrentWordDisplay(cardIndex) {
+        const display = document.getElementById(`current-word-${cardIndex}`);
+        const word = selectedLetters[cardIndex].map(s => s.letter).join('');
+        display.textContent = word;
       }
 
       function updateAnswerDisplay(cardIndex) {
@@ -901,24 +1081,24 @@
 
       function clearSelection(cardIndex) {
         // Check if word is already solved
-        if (
-          document
-            .getElementById(`card-${cardIndex}`)
-            .classList.contains('correct')
-        )
-          return;
+        if (document.getElementById(`card-${cardIndex}`).classList.contains('correct')) return;
 
         // Reset all tiles
         scrambledLetters[cardIndex].forEach((_, i) => {
           const tile = document.getElementById(`tile-${cardIndex}-${i}`);
-          tile.classList.remove('used');
+          if (tile) tile.classList.remove('selected');
         });
 
         // Clear selection
         selectedLetters[cardIndex] = [];
 
-        // Clear answer display
+        // Clear displays
         updateAnswerDisplay(cardIndex);
+        updateCurrentWordDisplay(cardIndex);
+        
+        // Clear connection line
+        const line = document.getElementById(`line-${cardIndex}`);
+        if (line) line.setAttribute('points', '');
 
         // Clear feedback
         const feedback = document.getElementById(`feedback-${cardIndex}`);
@@ -927,12 +1107,7 @@
 
       function shuffleLetters(cardIndex) {
         // Check if word is already solved
-        if (
-          document
-            .getElementById(`card-${cardIndex}`)
-            .classList.contains('correct')
-        )
-          return;
+        if (document.getElementById(`card-${cardIndex}`).classList.contains('correct')) return;
 
         // Clear current selection first
         clearSelection(cardIndex);
@@ -945,11 +1120,8 @@
         }
         scrambledLetters[cardIndex] = letters;
 
-        // Update the tile display
-        letters.forEach((letter, i) => {
-          const tile = document.getElementById(`tile-${cardIndex}-${i}`);
-          tile.textContent = letter;
-        });
+        // Re-position letters in circle
+        positionLettersInCircle(cardIndex);
       }
 
       function showHint(index) {
@@ -1019,11 +1191,12 @@
           // Disable all tiles and buttons
           scrambledLetters[index].forEach((_, i) => {
             const tile = document.getElementById(`tile-${index}-${i}`);
-            tile.disabled = true;
+            if (tile) tile.style.pointerEvents = 'none';
           });
-          card.querySelector('.clear-btn').disabled = true;
-          card.querySelector('.shuffle-btn').disabled = true;
-          card.querySelector('.hint-btn').disabled = true;
+          const shuffleBtn = card.querySelector('.shuffle-btn');
+          const hintBtn = card.querySelector('.hint-btn');
+          if (shuffleBtn) shuffleBtn.disabled = true;
+          if (hintBtn) hintBtn.disabled = true;
 
           // Update score
           const difficulty = getDifficulty(correctWord);
@@ -1112,6 +1285,8 @@
         hintsUsed = [0, 0, 0]; // Reset hints
         selectedLetters = [[], [], []]; // Reset selections
         scrambledLetters = []; // Reset scrambled letters
+        isSwiping = [false, false, false]; // Reset swipe state
+        tilePositions = [[], [], []]; // Reset tile positions
         currentWords = await fetchWords();
 
         const gameGrid = document.getElementById('game-grid');
@@ -1121,6 +1296,11 @@
 
         document.getElementById('loading').style.display = 'none';
         document.getElementById('game-grid').style.display = 'grid';
+        
+        // Position letters in circles for each card
+        for (let i = 0; i < 3; i++) {
+          positionLettersInCircle(i);
+        }
       }
 
       // Add falling animation
