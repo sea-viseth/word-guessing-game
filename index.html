@@ -844,9 +844,33 @@
 
         updateCurrentLine(pos.x, pos.y);
 
-        if (tileIndex >= 0 && !selectedTiles.includes(tileIndex)) {
-          selectTile(tileIndex);
+        if (tileIndex >= 0) {
+          const existingIndex = selectedTiles.indexOf(tileIndex);
+
+          if (existingIndex === -1) {
+            // New tile - add it
+            selectTile(tileIndex);
+          } else if (existingIndex < selectedTiles.length - 1) {
+            // Going back to a previously selected tile - remove tiles after it
+            deselectTilesAfter(existingIndex);
+          }
         }
+      }
+
+      function deselectTilesAfter(index) {
+        // Remove all tiles after the given index
+        const tilesToRemove = selectedTiles.slice(index + 1);
+
+        tilesToRemove.forEach((tileIdx) => {
+          const tile = document.getElementById(`tile-${tileIdx}`);
+          if (tile) {
+            tile.classList.remove('selected');
+          }
+        });
+
+        selectedTiles = selectedTiles.slice(0, index + 1);
+        updateConnectionLine();
+        updateCurrentWordDisplay();
       }
 
       function endSwipe(e) {
